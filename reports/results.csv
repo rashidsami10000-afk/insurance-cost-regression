@@ -1,0 +1,10 @@
+key,label,family,log_target,n_features,cv_r2,cv_r2_std,cv_r2_min,cv_r2_max,cv_mae,cv_mae_std,cv_rmse,cv_rmse_std,cv_r2_log
+baseline_mean,Mean predictor (baseline),baseline,False,8,-0.002586,0.003370,-0.008392,-0.000023,9092.884607,493.937489,12079.621432,974.382117,
+ols,"OLS, no interaction",linear,False,8,0.739027,0.049292,0.673832,0.806929,4209.909976,152.835441,6105.194480,224.362010,
+ols_bmi_smoker,OLS + bmi x smoker,linear,False,9,0.833723,0.037352,0.787473,0.886205,2939.351998,125.351026,4867.178257,415.085375,
+ols_bmi_age_smoker,OLS + bmi x smoker + age x smoker,linear,False,10,0.833635,0.037288,0.787437,0.885957,2940.569640,124.886060,4868.703251,414.388510,
+log_ols,"log(charges) OLS, no interaction",linear,True,8,0.489923,0.173447,0.300382,0.718119,4266.097481,500.998395,8426.373129,1083.165307,0.763415
+log_ols_bmi_smoker,log(charges) OLS + bmi x smoker,linear,True,9,0.435155,0.197524,0.091800,0.588226,4202.758973,578.803044,8935.065166,1355.413858,0.777891
+log_ols_bmi_age_smoker,log(charges) OLS + both interactions,linear,True,10,0.779861,0.044450,0.727055,0.822441,2884.112584,231.714281,5630.853856,641.327910,0.820397
+random_forest,Random forest,tree,False,8,0.835208,0.028473,0.812487,0.880250,2700.970582,112.857306,4859.784822,300.890427,
+hist_gbm,Histogram gradient boosting,tree,False,8,0.837160,0.032054,0.802132,0.887437,2809.441449,103.615164,4826.214595,389.529905,

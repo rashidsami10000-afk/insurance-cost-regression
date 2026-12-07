@@ -1,0 +1,46 @@
+key,label,fold,r2,mae,rmse,r2_log
+baseline_mean,Mean predictor (baseline),1,-0.008392,9861.797880,13612.426003,
+baseline_mean,Mean predictor (baseline),2,-0.001001,9017.663278,12069.518323,
+baseline_mean,Mean predictor (baseline),3,-0.000023,9114.345791,11879.927036,
+baseline_mean,Mean predictor (baseline),4,-0.002546,8487.489034,10901.862916,
+baseline_mean,Mean predictor (baseline),5,-0.000966,8983.127054,11934.372882,
+ols,"OLS, no interaction",1,0.806929,4177.045561,5956.342894,
+ols,"OLS, no interaction",2,0.714305,4181.991739,6447.987157,
+ols,"OLS, no interaction",3,0.751515,4166.766559,5921.870062,
+ols,"OLS, no interaction",4,0.673832,4467.194128,6218.261463,
+ols,"OLS, no interaction",5,0.748556,4056.551894,5981.510824,
+ols_bmi_smoker,OLS + bmi x smoker,1,0.886205,2828.973747,4572.811239,
+ols_bmi_smoker,OLS + bmi x smoker,2,0.787473,3071.102236,5561.342124,
+ols_bmi_smoker,OLS + bmi x smoker,3,0.827021,3053.166102,4940.898539,
+ols_bmi_smoker,OLS + bmi x smoker,4,0.816039,2946.654701,4669.942731,
+ols_bmi_smoker,OLS + bmi x smoker,5,0.851880,2796.863205,4590.896651,
+ols_bmi_age_smoker,OLS + bmi x smoker + age x smoker,1,0.885957,2831.646978,4577.779551,
+ols_bmi_age_smoker,OLS + bmi x smoker + age x smoker,2,0.787437,3069.857350,5561.815601,
+ols_bmi_age_smoker,OLS + bmi x smoker + age x smoker,3,0.826918,3055.796691,4942.367907,
+ols_bmi_age_smoker,OLS + bmi x smoker + age x smoker,4,0.815980,2948.062276,4670.684961,
+ols_bmi_age_smoker,OLS + bmi x smoker + age x smoker,5,0.851881,2797.484906,4590.868235,
+log_ols,"log(charges) OLS, no interaction",1,0.718119,3755.924576,7197.032607,0.829479
+log_ols,"log(charges) OLS, no interaction",2,0.606189,3840.508336,7570.359546,0.726106
+log_ols,"log(charges) OLS, no interaction",3,0.300382,4967.028521,9936.634436,0.744514
+log_ols,"log(charges) OLS, no interaction",4,0.354075,4531.360764,8750.633794,0.741222
+log_ols,"log(charges) OLS, no interaction",5,0.470849,4235.665207,8677.205264,0.775754
+log_ols_bmi_smoker,log(charges) OLS + bmi x smoker,1,0.588226,4187.417365,8698.617887,0.837000
+log_ols_bmi_smoker,log(charges) OLS + bmi x smoker,2,0.525746,3818.669660,8307.648229,0.742739
+log_ols_bmi_smoker,log(charges) OLS + bmi x smoker,3,0.091800,5190.325240,11321.382156,0.742043
+log_ols_bmi_smoker,log(charges) OLS + bmi x smoker,4,0.457048,4057.104852,8022.862670,0.771666
+log_ols_bmi_smoker,log(charges) OLS + bmi x smoker,5,0.512955,3760.277747,8324.814887,0.796006
+log_ols_bmi_age_smoker,log(charges) OLS + both interactions,1,0.813210,3023.728290,5858.650007,0.870918
+log_ols_bmi_age_smoker,log(charges) OLS + both interactions,2,0.727055,3041.227955,6302.462827,0.773546
+log_ols_bmi_age_smoker,log(charges) OLS + both interactions,3,0.737297,3091.444777,6088.927930,0.801297
+log_ols_bmi_age_smoker,log(charges) OLS + both interactions,4,0.799300,2615.322098,4877.785544,0.821919
+log_ols_bmi_age_smoker,log(charges) OLS + both interactions,5,0.822441,2648.839799,5026.442972,0.834303
+random_forest,Random forest,1,0.880250,2647.987694,4690.920823,
+random_forest,Random forest,2,0.812801,2677.367550,5219.451184,
+random_forest,Random forest,3,0.812487,2894.808512,5144.273358,
+random_forest,Random forest,4,0.825360,2602.748891,4550.094920,
+random_forest,Random forest,5,0.845140,2681.940263,4694.183824,
+hist_gbm,Histogram gradient boosting,1,0.887437,2737.983284,4547.983765,
+hist_gbm,Histogram gradient boosting,2,0.802132,2918.913768,5366.120223,
+hist_gbm,Histogram gradient boosting,3,0.818725,2887.371074,5057.991910,
+hist_gbm,Histogram gradient boosting,4,0.836496,2670.662862,4402.633389,
+hist_gbm,Histogram gradient boosting,5,0.841011,2832.276256,4756.343687,

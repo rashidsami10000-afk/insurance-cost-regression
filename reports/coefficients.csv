@@ -1,0 +1,12 @@
+term,coefficient
+age,264.0266
+bmi,23.4204
+children,516.1822
+bmi_smoker,1443.4454
+age_smoker,-2.2948
+sex_male,-498.8566
+smoker_yes,-20338.4368
+region_northwest,-582.6347
+region_southeast,-1209.0576
+region_southwest,-1232.0443
+intercept,-2236.4232
