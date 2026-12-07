@@ -12,11 +12,16 @@ import argparse
 from pathlib import Path
 
 import joblib
+import numpy as np
 import pandas as pd
 
 from .data import CATEGORICAL, NUMERIC, ROOT
 
 DEFAULT_MODEL = ROOT / "models" / "ols_interaction.joblib"
+FEATURE_ORDER = NUMERIC + CATEGORICAL
+
+#: Observed range in the training file, used for the scenario grid.
+BMI_RANGE = (15.96, 53.13)
 
 
 def load_model(path: str | Path = DEFAULT_MODEL):
@@ -27,6 +32,46 @@ def load_model(path: str | Path = DEFAULT_MODEL):
             f"{path} not found -- run `python -m src.train` first."
         )
     return joblib.load(path)
+
+
+def predict_many(model, frame: pd.DataFrame) -> np.ndarray:
+    """Predict for every row of a frame with the raw feature columns."""
+    missing = [c for c in FEATURE_ORDER if c not in frame.columns]
+    if missing:
+        raise ValueError(f"missing feature columns: {missing}")
+    return np.asarray(model.predict(frame[FEATURE_ORDER]), dtype=float)
+
+
+def bmi_curve(
+    model,
+    *,
+    age: float = 40,
+    children: int = 1,
+    sex: str = "female",
+    region: str = "southeast",
+    points: int = 60,
+) -> pd.DataFrame:
+    """Predicted cost across the BMI range, one line per smoking status.
+
+    Pure function: no Streamlit, no I/O. It is what the app's second tab plots and
+    what the tests exercise.
+    """
+    bmis = np.linspace(BMI_RANGE[0], BMI_RANGE[1], points)
+    rows = [
+        {
+            "age": age,
+            "bmi": bmi,
+            "children": children,
+            "sex": sex,
+            "smoker": smoker,
+            "region": region,
+        }
+        for smoker in ("no", "yes")
+        for bmi in bmis
+    ]
+    frame = pd.DataFrame(rows)
+    frame["predicted"] = predict_many(model, frame)
+    return frame
 
 
 def predict_cost(
@@ -59,9 +104,9 @@ def predict_cost(
                 "region": region.lower(),
             }
         ]
-    )[NUMERIC + CATEGORICAL]
+    )[FEATURE_ORDER]
 
-    return float(model.predict(row)[0])
+    return float(predict_many(model, row)[0])
 
 
 def main() -> None:
