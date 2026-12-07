@@ -1,5 +1,7 @@
 # Medical insurance cost: what a linear model gets wrong, and why
 
+[![CI](https://github.com/rashidsami10000-afk/insurance-cost-regression/actions/workflows/ci.yml/badge.svg)](https://github.com/rashidsami10000-afk/insurance-cost-regression/actions/workflows/ci.yml)
+
 > **Thesis.** The plain linear model here is not "wrong because cost is non-linear".
 > It is wrong for one identifiable reason: **smoking changes the slope of cost on BMI by
 > an order of magnitude** ($83 vs $1,473 per BMI point). Add that single interaction and
@@ -161,21 +163,31 @@ percentage error.
 
 ## 6. Reading the coefficients (and how not to)
 
-Refit on raw units, the interaction model gives:
+Refit on raw units, the interaction model gives the table below. Standard errors are
+heteroscedasticity-robust (HC3) because `fig07` shows the error variance growing with
+the prediction; the iid versions are in `reports/coefficients_inference.csv` for
+comparison.
 
-| Term | Coefficient | Reading |
-|---|---:|---|
-| `age` | +$264 | per year, non-smokers |
-| `bmi` | +$23 | per BMI point, **non-smokers** |
-| `bmi_smoker` | +$1,443 | *added* to the BMI slope for smokers |
-| `age_smoker` | -$2 | indistinguishable from zero |
-| `children` | +$516 | per child |
-| `sex_male` | -$499 | vs female; small against a $13,279 mean |
-| `smoker_yes` | **-$20,338** | smoker/non-smoker gap **at BMI = 0** |
-| `region_*` | -$583 to -$1,232 | vs northeast; no measured CV gain |
-| intercept | -$2,236 | at BMI = 0, age = 0 — meaningless on its own |
+| Term | Coefficient | 95% CI | p | Reading |
+|---|---:|---|---:|---|
+| `age` | +$264 | [243, 285] | <0.001 | per year, non-smokers |
+| `bmi` | +$23 | [-21, 68] | 0.30 | per BMI point, **non-smokers: not significant** |
+| `bmi_smoker` | +$1,443 | [1,318, 1,569] | <0.001 | *added* to the BMI slope for smokers |
+| `age_smoker` | -$2 | [-52, 48] | 0.93 | indistinguishable from zero |
+| `children` | +$516 | [313, 720] | <0.001 | per child |
+| `sex_male` | -$499 | [-1,024, 27] | 0.06 | vs female; not significant at 5% |
+| `smoker_yes` | **-$20,338** | [-24,377, -16,300] | <0.001 | smoker/non-smoker gap **at BMI = 0** |
+| `region_northwest` | -$583 | [-1,379, 214] | 0.15 | vs northeast |
+| `region_southeast` | -$1,209 | [-1,999, -419] | 0.003 | vs northeast |
+| `region_southwest` | -$1,232 | [-1,962, -502] | <0.001 | vs northeast |
+| `intercept` | -$2,236 | [-3,788, -685] | 0.005 | at BMI = 0, age = 0 — meaningless on its own |
 
-Two traps worth naming:
+The sharpest result is the null one: **for non-smokers the BMI slope is not
+distinguishable from zero** (p = 0.30, and the interval [-$21, +$68] per BMI point
+contains both "nothing" and "about $70"). BMI moves cost through smoking, not on its
+own. That is the same claim as `fig02`, now with an interval around it.
+
+Three traps worth naming:
 
 - **A smoker's BMI slope is `bmi + bmi_smoker` = ~$1,467 per point**, not $1,443. Main
   effects in an interaction model are conditional effects, not average effects.
@@ -183,6 +195,10 @@ Two traps worth naming:
   point outside the data (minimum observed BMI is 15.96). Coefficients on an interaction
   are only interpretable together. A large, nonsensical intercept is a symptom of
   extrapolating to the origin, not evidence of a bug.
+- **Significance is not predictive value.** `region` is individually significant
+  (southeast p = 0.003, southwest p < 0.001) yet worth **+0.001 R²** across the whole
+  model — measured, by refitting with and without `sex` and `region`. With 1,337 rows a
+  $1,200 coefficient can be real and still not help a forecast.
 
 Note also that the *unadjusted* non-smoker slope is $83 but the conditional one is $23:
 once age and children are held fixed, BMI matters even less for non-smokers. The smoker
@@ -213,9 +229,10 @@ slope barely moves ($1,473 → $1,467), which is what a robust effect looks like
    error for a tree ensemble is a measure of free parameters, not of quality.
 
 6. **I expected `region` to matter**, because US healthcare spending varies enormously by
-   state. In this file it is worth ~$600-1,200 per year against a $13,279 mean, with no
-   measurable CV gain. Kept, reported as near-null, and named as a limitation of the
-   dataset rather than a finding about geography.
+   state. It is individually significant ($1,200/year, p < 0.001) and worth **+0.001 R²**
+   once measured against the interaction model — real, but not predictive at this sample
+   size. That distinction between "the coefficient is not zero" and "the feature earns its
+   place" was not obvious to me until I ran both versions.
 
 ## 8. Limitations
 
@@ -247,16 +264,18 @@ pip install -r requirements.txt
 
 python -m src.train          # ~30 s: CV ladder, reports, figures, saved models
 python -m src.predict --age 35 --bmi 31 --children 2 --smoker yes
-pytest                       # 29 tests
+pytest                       # 45 tests
+streamlit run app.py         # interactive demo on localhost:8501
 ```
 
 `python -m src.train` writes:
 
 | Output | Contents |
 |---|---|
-| `reports/results.csv` / `.md` | the ladder, with fold spread and coefficients |
+| `reports/results.csv` / `.md` | the ladder, with fold spread |
 | `reports/folds.csv` | per-fold metrics for every model |
-| `reports/coefficients.csv` | raw-unit OLS coefficients |
+| `reports/coefficients.csv` | raw-unit point estimates |
+| `reports/coefficients_inference.csv` | the same coefficients with HC3 SEs, t, p and CIs |
 | `reports/figures/*.png` | all eleven figures |
 | `models/ols_interaction.joblib` | primary artifact: preprocessing + model |
 | `models/hist_gradient_boosting.joblib` | comparison artifact |
@@ -266,6 +285,8 @@ CSV. There is no separate preprocessing step to forget at inference time.
 
 ```
 insurance-cost-regression/
+├── app.py                      Streamlit demo (thin wrapper around src/predict.py)
+├── .github/workflows/ci.yml    tests + a full reports rebuild on every push
 ├── data/raw/insurance.csv      unmodified source file
 ├── data/README.md              data card: source, ranges, quirks
 ├── notebooks/01_eda.ipynb      the two populations, executed with outputs
@@ -273,14 +294,29 @@ insurance-cost-regression/
 ├── src/data.py                 load + clean (1,338 -> 1,337)
 ├── src/features.py             add_interactions(), model_frame()
 ├── src/train.py                pipeline factory, CV loop, reports, CLI
+├── src/inference.py            OLS inference with HC3 robust standard errors
 ├── src/plots.py                all eleven figures
-├── src/predict.py              single-row scoring
+├── src/predict.py              single-row and scenario prediction
 ├── models/*.joblib             fitted pipelines
 ├── reports/                    results tables and figures
-└── tests/                      data, feature and pipeline tests
+└── tests/                      data, features, model, inference and prediction tests
 ```
 
-## 10. What I would do next
+## 10. The app
+
+```bash
+streamlit run app.py
+```
+
+Three tabs: a live estimate with its error band, predicted cost vs BMI for smokers and
+non-smokers at your chosen profile (the `fig02` cloud with the model's two lines drawn
+through it), and the full experiment ladder. Every number in the UI is read from
+`reports/` or the saved model — nothing is hard-coded, so the app cannot drift from the
+analysis.
+
+It is deployed on Streamlit Community Cloud: **<link added after deployment>**.
+
+## 11. What I would do next
 
 - **Quantile regression** (`GradientBoostingRegressor(loss="quantile")`) and a coverage
   check: do the 90% intervals contain 90% of held-out patients? Heteroscedasticity makes
