@@ -16,21 +16,25 @@
 
 Fold spread (worst to best fold) for the primary model: 0.787 to 0.886.
 
-Coefficients of the unscaled OLS with both interactions (dollars per unit):
+## Coefficients of the unscaled OLS, with HC3 robust standard errors
 
-| Term | Coefficient |
-|---|---:|
-| age | 264.03 |
-| bmi | 23.42 |
-| children | 516.18 |
-| bmi_smoker | 1,443.45 |
-| age_smoker | -2.29 |
-| sex_male | -498.86 |
-| smoker_yes | -20,338.44 |
-| region_northwest | -582.63 |
-| region_southeast | -1,209.06 |
-| region_southwest | -1,232.04 |
-| intercept | -2,236.42 |
+| Term | Estimate | Robust SE | 95% CI | p |
+|---|---:|---:|---|---:|
+| `intercept` | -2,236.42 | 790.75 | [-3,787.68, -685.16] | 0.005 |
+| `age` | 264.03 | 10.57 | [243.29, 284.76] | < 0.001 |
+| `bmi` | 23.42 | 22.63 | [-20.97, 67.82] | 0.301 |
+| `children` | 516.18 | 103.67 | [312.81, 719.56] | < 0.001 |
+| `bmi_smoker` | 1,443.45 | 64.07 | [1,317.75, 1,569.14] | < 0.001 |
+| `age_smoker` | -2.29 | 25.51 | [-52.34, 47.75] | 0.928 |
+| `sex_male` | -498.86 | 267.81 | [-1,024.23, 26.51] | 0.063 |
+| `smoker_yes` | -20,338.44 | 2,058.79 | [-24,377.27, -16,299.60] | < 0.001 |
+| `region_northwest` | -582.63 | 406.18 | [-1,379.46, 214.19] | 0.152 |
+| `region_southeast` | -1,209.06 | 402.91 | [-1,999.47, -418.65] | 0.003 |
+| `region_southwest` | -1,232.04 | 372.02 | [-1,961.87, -502.22] | < 0.001 |
+
+Model fit on the same design matrix: R2 0.8408, adjusted R2 0.8396, residual SD $4,850, n = 1,337, parameters = 11.
+
+Robust (HC3) standard errors are used because the residual variance grows with the prediction; the iid column in `coefficients_inference.csv` shows how much that choice matters.
 
 Categories are one-hot encoded with the first level dropped, so each categorical coefficient is a contrast against that baseline level.
 

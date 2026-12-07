@@ -34,6 +34,7 @@ from sklearn.preprocessing import FunctionTransformer, OneHotEncoder, StandardSc
 from . import plots
 from .data import CATEGORICAL, NUMERIC, ROOT, TARGET, load
 from .features import INTERACTION_COLUMNS, add_interactions
+from .inference import coefficient_table, format_table, summary as inference_summary
 
 SEED = 42
 N_SPLITS = 5
@@ -329,6 +330,8 @@ def write_reports(
     summary: pd.DataFrame,
     folds: pd.DataFrame,
     coefficients: pd.DataFrame,
+    inference: pd.DataFrame,
+    inference_stats: dict[str, float],
 ) -> None:
     REPORT_DIR.mkdir(parents=True, exist_ok=True)
     summary.to_csv(REPORT_DIR / "results.csv", index=False, float_format="%.6f")
@@ -336,7 +339,11 @@ def write_reports(
     coefficients.to_csv(
         REPORT_DIR / "coefficients.csv", index=False, float_format="%.4f"
     )
+    inference.to_csv(
+        REPORT_DIR / "coefficients_inference.csv", index=False, float_format="%.4f"
+    )
 
+    baseline = summary.loc[summary["key"] == "baseline_mean"].iloc[0]
     baseline = summary.loc[summary["key"] == "baseline_mean"].iloc[0]
     text = [
         "# Cross-validated results",
@@ -352,14 +359,19 @@ def write_reports(
         " to "
         f"{summary.loc[summary['key'] == 'ols_bmi_smoker', 'cv_r2_max'].iloc[0]:.3f}.",
         "",
-        "Coefficients of the unscaled OLS with both interactions (dollars per unit):",
+        "## Coefficients of the unscaled OLS, with HC3 robust standard errors",
         "",
-        "| Term | Coefficient |",
-        "|---|---:|",
-        *[
-            f"| {row.term} | {row.coefficient:,.2f} |"
-            for row in coefficients.itertuples()
-        ],
+        format_table(inference),
+        "",
+        "Model fit on the same design matrix: "
+        f"R2 {inference_stats['r2']:.4f}, adjusted R2 {inference_stats['adj_r2']:.4f}, "
+        f"residual SD ${inference_stats['resid_std_err']:,.0f}, "
+        f"n = {int(inference_stats['n_obs']):,}, parameters = "
+        f"{int(inference_stats['n_params'])}.",
+        "",
+        "Robust (HC3) standard errors are used because the residual variance grows "
+        "with the prediction; the iid column in `coefficients_inference.csv` shows "
+        "how much that choice matters.",
         "",
         "Categories are one-hot encoded with the first level dropped, so each "
         "categorical coefficient is a contrast against that baseline level.",
@@ -379,9 +391,11 @@ def main() -> None:
 
     summary, folds = run_ladder(df)
     _, coefficients = fit_interpretable_ols(df)
+    inference = coefficient_table(df)
+    inference_stats = inference_summary(df)
     models = fit_final_models(df)
 
-    write_reports(summary, folds, coefficients)
+    write_reports(summary, folds, coefficients, inference, inference_stats)
 
     print("\nFigures:")
     plots.make_all(df, models, summary)
