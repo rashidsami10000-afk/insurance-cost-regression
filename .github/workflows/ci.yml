@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: tests (python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.14"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run the test suite
+        run: pytest
+
+      # Proves the analysis is reproducible from a clean checkout: the reports,
+      # figures and model artifacts must rebuild without the committed ones.
+      - name: Rebuild reports and figures
+        run: python -m src.train
+
+      - name: Upload regenerated reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: reports
+          path: |
+            reports/results.csv
+            reports/results.md
+            reports/coefficients_inference.csv
+            reports/figures/
+          if-no-files-found: error
