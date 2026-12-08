@@ -145,7 +145,7 @@ with tab_estimate:
         inter_p = coefs.loc["bmi_smoker", "p_value"]
         st.markdown(
             f"""
-The model predicts **${cost:,.0f}** for a {age}-year-old {sex} {region} resident with
+The model predicts **\\${cost:,.0f}** for a {age}-year-old {sex} {region} resident with
 BMI {bmi:.1f}, {children} {'child' if children == 1 else 'children'} covered, and
 smoker = **{smoker}**.
 
@@ -153,9 +153,9 @@ Two coefficients do almost all the work:
 
 | Term | Effect |
 |---|---|
-| `age` | +${age_coef:,.0f} per year |
-| `bmi` (non-smoker) | +${bmi_coef:,.0f} per BMI point, not distinguishable from zero (p = {bmi_p:.2f}) |
-| `bmi x smoker` | **+${inter_coef:,.0f} per BMI point on top, for smokers** (p {"< 0.001" if inter_p < 0.001 else f"= {inter_p:.3f}"}) |
+| `age` | +\\${age_coef:,.0f} per year |
+| `bmi` (non-smoker) | +\\${bmi_coef:,.0f} per BMI point, not distinguishable from zero (p = {bmi_p:.2f}) |
+| `bmi x smoker` | **+\\${inter_coef:,.0f} per BMI point on top, for smokers** (p {"< 0.001" if inter_p < 0.001 else f"= {inter_p:.3f}"}) |
 
 That is why the same BMI costs a smoker and a non-smoker wildly different amounts, and
 why a model without the interaction is wrong rather than merely less accurate.
@@ -163,12 +163,12 @@ why a model without the interaction is wrong rather than merely less accurate.
         )
     else:
         st.markdown(
-            f"The model predicts **${cost:,.0f}** for this profile. Run "
+            f"The model predicts **\\${cost:,.0f}** for this profile. Run "
             "`python -m src.train` to regenerate the coefficient table."
         )
     if metrics:
         st.info(
-            f"Held-out error: MAE ${metrics['mae']:,.0f}, RMSE ${metrics['rmse']:,.0f}, "
+            f"Held-out error: MAE \\${metrics['mae']:,.0f}, RMSE \\${metrics['rmse']:,.0f}, "
             f"R² {metrics['r2']:.3f} ± {metrics['r2_std']:.3f} across 5 folds. "
             "A point estimate with an error band that wide is a sanity check, not a quote.",
             icon="📉",
@@ -221,8 +221,8 @@ with tab_interaction:
         marginal = float(raw["bmi"].corr(raw["charges"]))
         st.markdown(
             f"""
-At this profile the model's BMI slope is about **${slope_no:,.0f} per point for
-non-smokers** and **${slope_yes:,.0f} for smokers** — roughly {slope_yes / slope_no:.0f}x
+At this profile the model's BMI slope is about **\\${slope_no:,.0f} per point for
+non-smokers** and **\\${slope_yes:,.0f} for smokers** — roughly {slope_yes / slope_no:.0f}x
 steeper. The marginal correlation between BMI and cost is only {marginal:.2f}, which is
 the trap: it averages a group where BMI barely matters with one where it dominates.
 """
