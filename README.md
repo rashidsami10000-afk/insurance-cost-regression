@@ -1,6 +1,7 @@
 # Medical insurance cost: what a linear model gets wrong, and why
 
 [![CI](https://github.com/rashidsami10000-afk/insurance-cost-regression/actions/workflows/ci.yml/badge.svg)](https://github.com/rashidsami10000-afk/insurance-cost-regression/actions/workflows/ci.yml)
+[![Live demo](https://img.shields.io/badge/demo-live%20on%20Streamlit-FF4B4B?logo=streamlit&logoColor=white)](https://insurance-cost-regression-543.streamlit.app/)
 
 > **Thesis.** The plain linear model here is not "wrong because cost is non-linear".
 > It is wrong for one identifiable reason: **smoking changes the slope of cost on BMI by
@@ -314,7 +315,8 @@ through it), and the full experiment ladder. Every number in the UI is read from
 `reports/` or the saved model — nothing is hard-coded, so the app cannot drift from the
 analysis.
 
-It is deployed on Streamlit Community Cloud: **<link added after deployment>**.
+It is deployed on Streamlit Community Cloud:
+**[insurance-cost-regression-543.streamlit.app](https://insurance-cost-regression-543.streamlit.app/)**.
 
 ## 11. What I would do next
 
